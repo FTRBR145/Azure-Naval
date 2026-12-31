@@ -60,3 +60,10 @@ Aku mulai dari tahap 0 karena Figma sudah tersambung. Tahap 2 dan 3 kutulis lang
 - **Mode titik rebut A/B/C.** Menarik, tapi mengubah aturan menang, bot, dan peta. Sebaiknya jadi proyek terpisah setelah UI selesai.
 - **Mata uang kedua** (seperti "research" di gambar): tidak dipakai. Upgrade yang ada sudah memakai koin dan tidak menambah mata uang.
 - **Aset.** Jangan menyalin logo, nama, atau ikon game acuan.
+
+## 6. Desain di Figma (tahap 0, mulai 31 Desember 2026)
+
+File: https://www.figma.com/design/6vbo6q6XTw0jUeI8qhsXET (Azure Naval - Port UI). Halaman "Port" berisi tiga layar 1920x1080: pelabuhan, modal Hadiah, modal Misi.
+Token warna ada di koleksi variabel "AN Tokens" (sama dengan `UI.lua`). Huruf: Oswald untuk judul, Inter sebagai pengganti BuilderSans untuk isi.
+Angka hadiah di desain (harian 200-800 + cat langka di hari 7; waktu di laut 150-900) adalah usulan awal dan bisa diubah.
+Ikon masih lingkaran dengan singkatan; ikon asli dibuat setelah tata letak disetujui.
