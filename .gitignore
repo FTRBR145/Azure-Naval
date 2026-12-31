@@ -1,0 +1,7 @@
+# local, personal or not ours
+Bahri/
+.claude/settings.local.json
+roblox-game-builder.skill
+*.blend1
+__pycache__/
+*.pyc
