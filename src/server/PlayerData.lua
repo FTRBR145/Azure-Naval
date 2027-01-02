@@ -194,6 +194,12 @@ function PlayerData.Get(player)
 	return profile and profile.Data
 end
 
+-- False while the profile is only defaults (the store failed or was locked): nothing built on it may be written.
+function PlayerData.CanSave(player)
+	local profile = profiles[player]
+	return profile ~= nil and profile.Data ~= nil and profile.CanSave == true
+end
+
 function PlayerData.Reward(player, coins, xp, won, kills)
 	local data = PlayerData.Get(player)
 	if not data then return end

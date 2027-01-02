@@ -257,6 +257,8 @@ local function finish()
 		})
 	end
 	table.sort(rows, function(a, b) return a.Damage > b.Damage end)
+	-- The lobby podium shows the best three (LobbyWorld).
+	if Match.OnFinish then task.spawn(Match.OnFinish, rows, winner) end
 	for player, record in records do
 		if not player.Parent or record.Left then continue end
 		local ship, rates = record.Ship, ShipConfig.Rewards

@@ -36,6 +36,16 @@ Uploaded: Fighter 97393402807704, Attacker 114150170228810, palette 122078780175
 Backup before: `D:\games\AzureNaval_backups\2026-12-31_before_air_wing`. Tested in Studio (Carrier, bot battle, two sorties, no errors); NOT yet published.
 Not tested: fighters against enemy helicopters/aircraft kills, phones, many carriers at once. Other classes keep their helicopter.
 
+## Walkable harbor lobby (2027-01-02, synced to the test copy `F:\roblox fatir\tempat tes\copy av.rbxl` only; not published)
+
+Players now spawn as their own avatar on a plaza at `MapData.Lobby` (0,0,1560), just behind the port camera. The server module `LobbyWorld.lua` builds about 80 parts: deck, pier with a teal guide stripe, SET SAIL pad and arch, kiosks (Store amber, Wardrobe pink, Squad teal), a lighthouse, a crane and sheds. It sets `CharacterAutoLoads = false`, spawns characters while `InBattle` is false, removes them in battle and respawns fallers. The pad prompt (hold E) calls `Match.Action` Deploy, or Cancel if already queued. The client module `LobbyControl.lua` does the walking (WASD/stick through the new `Controls.Walk`, Space to jump, touch stick), the follow camera (right drag or touch drag orbits, wheel zooms), the status bar and MENU button, and a golden-afternoon mood (Lighting, Atmosphere, Bloom and grade) that is put back when leaving. Kiosk prompts open the port screen (`Menu.OpenFrom`); the new "< LOBBY" button goes back. References: see `Kosmetik, Showroom & Lobby` in Obsidian.
+Tested in Studio through data, because Studio drew no 3D picture (grey viewport in Edit too). Results: spawn, W walks about 16 studs/s, pad queues, battle removes the body and shows the ship, Leave brings the body back, the Store kiosk opens the menu and "< LOBBY" returns. No console errors. Not seen on screen yet: the look of the lobby, the touch controls, and several players together.
+Added the same day:
+- The wins board on the right side of the plaza. The server module `Leaderboards.lua` writes each captain's Wins to the OrderedDataStore `AzureNavalWins` (key `User_<UserId>`, userIds given for RTBF) through UpdateAsync. It only raises the stored value, and only for profiles with `PlayerData.CanSave`. It reads the top 10 every 60 s. When the store is unavailable or empty, the board shows "CAPTAINS IN THIS HARBOR".
+- The "LAST BATTLE MVP" podium in front of the board, fed by the new `Match.OnFinish(rows, winner)` hook. It shows the top 3 by damage, with a headshot for real players.
+- The fleet muster: 4 tiles before the squad kiosk. Each is grey when empty and teal when someone stands on it. They turn amber when 2 or more of one squad stand there, and the sign then reads "SQUAD OF N READY".
+Tested on the copy with no errors: the board fell back to the here-list, the tiles change grey to teal and back, and the podium filled from a real bot battle. Not tested: the global store (needs a published game with API access), headshots, and the amber two-player state. Registering the store as the Roblox player-list leaderboard in Creator Hub is optional and is the user's step.
+
 ## Editing workflow
 
 1. Edit files in `src`.

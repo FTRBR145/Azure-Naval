@@ -11,8 +11,9 @@ local Sounds = require(script.Parent:WaitForChild("Sounds"))
 local ShipView = require(script.Parent:WaitForChild("ShipView"))
 local RigPose = require(script.Parent:WaitForChild("RigPose"))
 local Social = require(script.Parent:WaitForChild("Social"))
+local Showroom = require(script.Parent:WaitForChild("Showroom"))
 
-local Menu = { Data = nil, Saved = true, OnWatch = nil }
+local Menu = { Data = nil, Saved = true, OnWatch = nil, OnLobby = nil }
 local player = Players.LocalPlayer
 local action
 local gui, results
@@ -20,6 +21,7 @@ local parts, cards, upgrades, swatches = {}, {}, {}, {}
 local viewing -- class on show; may differ from the selected one
 local tryPaint, tryWake
 local preview, previewKey
+local showroomWanted = false -- the player opened the flat preview (it hides itself on pages it cannot show)
 local started = os.clock()
 
 local function request(...)
@@ -45,8 +47,27 @@ local function buy(message, ...)
 	return good
 end
 
+local function dropPreview()
+	if not preview then return end
+	RigPose.Remove(preview)
+	preview:Destroy()
+	preview, previewKey = nil, nil
+end
+
+-- The flat preview (Showroom) replaces the ocean ship while it is open.
+local function syncShowroom()
+	local data = Menu.Data
+	if showroomWanted and gui.Enabled and data then
+		dropPreview()
+		Showroom.Show(viewing, tryPaint or data.Paint, tryWake or data.Wake)
+	elseif Showroom.IsOpen() then
+		Showroom.Hide()
+	end
+end
+
 -- Player's ship on the water beside the pier.
 local function updatePreview()
+	if Showroom.IsOpen() then return end
 	local data = Menu.Data
 	local folder = ReplicatedStorage:FindFirstChild("AzureNavalAvatars")
 	local template = folder and folder:FindFirstChild("Avatar_" .. player.UserId)
@@ -130,6 +151,7 @@ local function refresh()
 		end
 	end
 	parts.SaveWarning.Visible = not Menu.Saved
+	syncShowroom()
 	if gui.Enabled then updatePreview() end
 end
 
@@ -203,6 +225,15 @@ local function buildPort(playerGui, squadRemote)
 	parts.Info = info
 	parts.ShipName = UI.Label(info, "ShipName", "", UDim2.fromOffset(300, 24), UDim2.fromOffset(16, 10), 17, UI.Teal, Enum.TextXAlignment.Left)
 	parts.Role = UI.Label(info, "Role", "", UDim2.fromOffset(300, 18), UDim2.fromOffset(16, 34), 12, UI.Dim, Enum.TextXAlignment.Left)
+	parts.View = UI.Button(info, "View", "VIEW", UDim2.fromOffset(64, 24), UDim2.fromOffset(250, 8), function()
+		showroomWanted = not showroomWanted
+		refresh()
+	end)
+	parts.View.TextSize = 13
+	Showroom.Start(gui, playerGui, function()
+		showroomWanted, previewKey = false, nil
+		refresh()
+	end)
 	-- Two pages stacked on a large screen; phones show one at a time so the text stays readable.
 	local statPage = UI.Plain(info, "StatPage", UDim2.fromScale(1, 1), UDim2.new())
 	local shopPage = UI.Plain(info, "ShopPage", UDim2.fromScale(1, 1), UDim2.new())
@@ -256,6 +287,13 @@ local function buildPort(playerGui, squadRemote)
 			x += 50
 		end
 	end
+
+	-- Back to walking in the harbor lobby (LobbyControl), when the captain has a body there.
+	parts.Lobby = UI.Button(gui, "Lobby", "< LOBBY", UDim2.fromOffset(120, 40), UDim2.new(0, 14, 1, -14), function()
+		if Menu.OnLobby then Menu.OnLobby() end
+	end, UI.Amber)
+	parts.Lobby.AnchorPoint = Vector2.new(0, 1)
+	parts.Lobby.TextSize = 17
 
 	parts.Deploy = UI.Button(gui, "Deploy", "SET SAIL", UDim2.fromOffset(280, 62), UDim2.new(0.5, 0, 1, -28), function()
 		if player:GetAttribute("Queued") then request("Cancel") else request("Deploy") end
@@ -399,13 +437,22 @@ function Menu.SetVisible(visible)
 	gui.Enabled = visible
 	if visible then
 		viewing = if Menu.Data then Menu.Data.Class else viewing
-		tryPaint, tryWake, previewKey = nil, nil, nil
+		tryPaint, tryWake, previewKey, showroomWanted = nil, nil, nil, false
 		refresh()
-	elseif preview then
-		RigPose.Remove(preview)
-		preview:Destroy()
-		preview, previewKey = nil, nil
+	else
+		showroomWanted = false
+		Showroom.Hide()
+		dropPreview()
 	end
+end
+
+-- Opened from a lobby kiosk: the wardrobe shows the flat preview.
+function Menu.OpenFrom(kind)
+	if kind == "Wardrobe" then
+		showroomWanted = true
+		if compact then showPage(2) end
+	end
+	if gui.Enabled then refresh() end
 end
 
 -- Slow orbit around the ship at the pier, plus the queue text.
@@ -423,7 +470,12 @@ function Menu.Update()
 	local aspect = camera.ViewportSize.X / math.max(camera.ViewportSize.Y, 1)
 	local back = if aspect < 1.2 then 24 else 15
 	local side = if compact then 1.9 else 0 -- keeps the ship centered between the panels
-	camera.CFrame = CFrame.lookAt(base + Vector3.new(side, 1.6, back), base + Vector3.new(side, 0.3, 0))
+	if Showroom.IsOpen() then
+		-- The flat preview covers the screen: look at empty sky so the sea, its reflections and shadows cost nothing.
+		camera.CFrame = CFrame.lookAt(base, base + Vector3.yAxis, Vector3.xAxis)
+	else
+		camera.CFrame = CFrame.lookAt(base + Vector3.new(side, 1.6, back), base + Vector3.new(side, 0.3, 0))
+	end
 	local phase, queued = shared:GetAttribute("Phase"), player:GetAttribute("Queued")
 	local left = (shared:GetAttribute("EndsAt") or 0) - workspace:GetServerTimeNow()
 	-- A ship left behind in this battle is still sailing under a bot; the button leads back to it.

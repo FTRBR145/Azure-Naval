@@ -1,0 +1,261 @@
+{
+  "style": "Uma Musume Warship Academy v2 (matches assets/ui/season-pass-v2-umamusume.png)",
+  "sheets": {
+    "sheet_ui_kit.png": {
+      "width": 1024,
+      "height": 1024,
+      "items": {
+        "Panel": {
+          "x": 16,
+          "y": 16,
+          "w": 512,
+          "h": 256,
+          "sliceCenter": [
+            48,
+            48,
+            464,
+            200
+          ],
+          "sliceCenterAbs": [
+            64,
+            64,
+            480,
+            216
+          ]
+        },
+        "Slot": {
+          "x": 548,
+          "y": 16,
+          "w": 128,
+          "h": 128,
+          "sliceCenter": [
+            24,
+            24,
+            104,
+            100
+          ],
+          "sliceCenterAbs": [
+            572,
+            40,
+            652,
+            116
+          ]
+        },
+        "ButtonPrimaryTeal": {
+          "x": 16,
+          "y": 296,
+          "w": 256,
+          "h": 96,
+          "sliceCenter": [
+            32,
+            24,
+            224,
+            64
+          ],
+          "sliceCenterAbs": [
+            48,
+            320,
+            240,
+            360
+          ]
+        },
+        "ButtonSecondaryAmber": {
+          "x": 292,
+          "y": 296,
+          "w": 256,
+          "h": 96,
+          "sliceCenter": [
+            32,
+            24,
+            224,
+            64
+          ],
+          "sliceCenterAbs": [
+            324,
+            320,
+            516,
+            360
+          ]
+        },
+        "ButtonDisabled": {
+          "x": 568,
+          "y": 296,
+          "w": 256,
+          "h": 96,
+          "sliceCenter": [
+            32,
+            24,
+            224,
+            64
+          ],
+          "sliceCenterAbs": [
+            600,
+            320,
+            792,
+            360
+          ]
+        },
+        "ButtonPressed": {
+          "x": 16,
+          "y": 412,
+          "w": 256,
+          "h": 96,
+          "sliceCenter": [
+            32,
+            24,
+            224,
+            70
+          ],
+          "sliceCenterAbs": [
+            48,
+            436,
+            240,
+            482
+          ]
+        },
+        "TabSelected": {
+          "x": 292,
+          "y": 412,
+          "w": 256,
+          "h": 72,
+          "sliceCenter": [
+            40,
+            18,
+            216,
+            52
+          ],
+          "sliceCenterAbs": [
+            332,
+            430,
+            508,
+            464
+          ]
+        },
+        "TabUnselected": {
+          "x": 568,
+          "y": 412,
+          "w": 256,
+          "h": 72,
+          "sliceCenter": [
+            40,
+            18,
+            216,
+            52
+          ],
+          "sliceCenterAbs": [
+            608,
+            430,
+            784,
+            464
+          ]
+        }
+      }
+    },
+    "sheet_icons.png": {
+      "width": 1024,
+      "height": 512,
+      "items": {
+        "destroyer": {
+          "x": 12,
+          "y": 12,
+          "w": 128,
+          "h": 128
+        },
+        "cruiser": {
+          "x": 152,
+          "y": 12,
+          "w": 128,
+          "h": 128
+        },
+        "battleship": {
+          "x": 292,
+          "y": 12,
+          "w": 128,
+          "h": 128
+        },
+        "carrier": {
+          "x": 432,
+          "y": 12,
+          "w": 128,
+          "h": 128
+        },
+        "paint": {
+          "x": 572,
+          "y": 12,
+          "w": 128,
+          "h": 128
+        },
+        "wake": {
+          "x": 712,
+          "y": 12,
+          "w": 128,
+          "h": 128
+        },
+        "trail": {
+          "x": 852,
+          "y": 12,
+          "w": 128,
+          "h": 128
+        },
+        "explosion": {
+          "x": 12,
+          "y": 152,
+          "w": 128,
+          "h": 128
+        },
+        "title": {
+          "x": 152,
+          "y": 152,
+          "w": 128,
+          "h": 128
+        },
+        "banner": {
+          "x": 292,
+          "y": 152,
+          "w": 128,
+          "h": 128
+        },
+        "pose": {
+          "x": 432,
+          "y": 152,
+          "w": 128,
+          "h": 128
+        },
+        "captain_set": {
+          "x": 572,
+          "y": 152,
+          "w": 128,
+          "h": 128
+        },
+        "aircraft": {
+          "x": 712,
+          "y": 152,
+          "w": 128,
+          "h": 128
+        }
+      }
+    }
+  },
+  "standalone": {
+    "panel_frame_1024x512.png": {
+      "width": 1024,
+      "height": 512,
+      "sliceCenter": [
+        64,
+        64,
+        960,
+        436
+      ]
+    },
+    "slot_frame_128x128.png": {
+      "width": 128,
+      "height": 128,
+      "sliceCenter": [
+        24,
+        24,
+        104,
+        100
+      ]
+    }
+  }
+}

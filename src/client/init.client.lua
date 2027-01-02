@@ -20,6 +20,7 @@ local Comms = require(script:WaitForChild("Comms"))
 local Roster = require(script:WaitForChild("Roster"))
 local Social = require(script:WaitForChild("Social"))
 local Menu = require(script:WaitForChild("Menu"))
+local LobbyControl = require(script:WaitForChild("LobbyControl"))
 
 local input, fire = remotes:WaitForChild("Input"), remotes:WaitForChild("Fire")
 local playerGui = player:WaitForChild("PlayerGui")
@@ -38,6 +39,8 @@ end)
 local mapNames = {}
 for index, map in MapData.Maps do mapNames[index] = map.Name end
 Menu.Start(playerGui, remotes:WaitForChild("Action"), remotes:WaitForChild("Profile"), remotes:WaitForChild("Squad"))
+LobbyControl.Start(playerGui, Menu)
+Menu.OnLobby = LobbyControl.Back
 Hud.Start(playerGui, mapNames)
 Comms.Start(playerGui, remotes:WaitForChild("Signal"))
 Roster.Start(playerGui)
@@ -156,7 +159,9 @@ local function setBattle(on)
 	if on and Controls.IsTouch() then pcall(function() StarterGui:SetCore("ChatActive", false) end) end
 	watchId = nil
 	Hud.SetVisible(on)
-	Menu.SetVisible(not on)
+	-- Back from a battle the captain walks the lobby again; the port screen shows only without a body there.
+	if not on then LobbyControl.Mode = "Lobby" end
+	Menu.SetVisible(not on and not LobbyControl.Walking())
 	-- Also when a battle starts: results of the last one must never cover it.
 	Menu.HideResults()
 	Comms.Clear()
@@ -176,7 +181,7 @@ RunService:BindToRenderStep("AzureNaval", Enum.RenderPriority.Camera.Value + 1, 
 	local seated = player:GetAttribute("InBattle") == true
 	if phase ~= "Battle" or seated then watching = false end
 	local wanted = seated or watching
-	if wanted ~= inBattle or not Menu.Shown and not wanted then setBattle(wanted) end
+	if wanted ~= inBattle or not (Menu.Shown or LobbyControl.Walking()) and not wanted then setBattle(wanted) end
 	local own = ShipView.Own
 	if own ~= lastOwn then
 		lastOwn = own
@@ -189,6 +194,7 @@ RunService:BindToRenderStep("AzureNaval", Enum.RenderPriority.Camera.Value + 1, 
 	local move = Controls.Move()
 	local steering = if phase == "Battle" then move else Vector2.zero
 	ShipView.Update(dt, steering, Controls.Yaw)
+	local lobby = LobbyControl.Update(dt, not inBattle)
 
 	if inBattle then
 		local focus = own
@@ -204,7 +210,7 @@ RunService:BindToRenderStep("AzureNaval", Enum.RenderPriority.Camera.Value + 1, 
 		Roster.Update(Hud.Team)
 		Tutorial.Update(dt, steering)
 	else
-		Menu.Update()
+		if not lobby then Menu.Update() end
 		Roster.Hide()
 	end
 	Social.Update(inBattle, Controls.IsTouch(), inBattle and Comms.MenuOpen())

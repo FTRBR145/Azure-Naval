@@ -111,6 +111,13 @@ function Controls.Move()
 	return if move.Magnitude > 1 then move.Unit else move
 end
 
+-- Walking in the lobby: the same keys and stick as steering a ship, but not tied to the battle camera.
+function Controls.Walk()
+	if not moveAction or not focused or GuiService.MenuIsOpen or typing() then return Vector2.zero end
+	local move = moveAction:GetState()
+	return if move.Magnitude > 1 then move.Unit else move
+end
+
 function Controls.FireDown()
 	return Controls.Active() and (fireAction:GetState() or Controls.FireHeld)
 end
