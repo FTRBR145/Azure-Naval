@@ -153,14 +153,17 @@ local function launchWing(ship, target)
 	for index = 1, wing.Count + wing.Fighters do
 		local fighter = index > wing.Count
 		local slot = if fighter then index - wing.Count else index
+		local kindCount = if fighter then wing.Fighters else wing.Count -- the row of this kind sits centred on the deck
 		local settings = if fighter then ShipConfig.Fighter else ShipConfig.Strike
 		local id = newId()
 		local shot = {
 			Id = id, Kind = if fighter then "Fighter" else "Strike", Code = if fighter then CODE.Fighter else CODE.Strike, Owner = ship,
 			Target = if fighter then nil else target, Damage = wing.Damage, Health = settings.Health,
 			-- They leave the deck one after another, catapult style.
-			Position = box * Vector3.new((slot - 2) * 3.2, 4, 7 - (if fighter then 3 else 0)), Direction = box.LookVector, Speed = 60,
-			Age = -(index - 1) * 0.45, Phase = if fighter then "Patrol" else "Run", Passes = ShipConfig.Strike.Passes, Bombs = 0,
+			Position = box * Vector3.new((slot - (kindCount + 1) / 2) * math.min(3.2, 7 / math.max(kindCount - 1, 1)), 4, 7 - (if fighter then 3 else 0)), Direction = box.LookVector, Speed = 60,
+			Age = -(index - 1) * 0.45, Phase = if fighter then "Patrol" else "Run", Bombs = 0,
+			-- One aircraft carries wing.Bombs bombs and drops them BombsPerPass at a time, so the passes follow the load.
+			BombsLeft = wing.Bombs or 6, Passes = math.ceil((wing.Bombs or 6) / ShipConfig.Strike.BombsPerPass),
 			Angle = slot * 2.1, NextGun = 0,
 		}
 		Weapons.Guided[id] = shot
@@ -172,6 +175,8 @@ end
 function fire.Helicopter(ship, aimPoint)
 	local target = Ships.Locked(ship) or nearestEnemy(ship.Team, aimPoint, 260) or nearestEnemy(ship.Team, ship.State.Position, ShipConfig.Helicopter.Range)
 	if not target or (target.State.Position - ship.State.Position).Magnitude > ShipConfig.Helicopter.Range then return false end
+	-- A ship without helicopters or aircraft (Undertow) cannot use the slot, and must not spend its reload on it.
+	if (ship.Config.Helicopter.Count or 0) + (ship.Config.Helicopter.Fighters or 0) <= 0 then return false end
 	if ship.Config.Helicopter.Wing then return launchWing(ship, target) end
 	for index = 1, ship.Config.Helicopter.Count do
 		local id = newId()
@@ -465,12 +470,14 @@ local function stepStrike(shot, dt)
 		steer(shot, aim + Vector3.yAxis * height, settings.Speed, settings.TurnRate, dt)
 		if shot.Bombs <= 0 and distance < settings.Release + 14 and distance > settings.Release - 14 and distance > 1
 			and shot.Direction:Dot(offset.Unit) > 0.93 then
-			shot.Bombs = settings.BombsPerPass
+			local count = math.min(settings.BombsPerPass, shot.BombsLeft)
+			shot.Bombs = count
+			shot.BombsLeft -= count
 			shot.Passes -= 1
 			-- The bombs leave in a stick, spaced along the line of flight.
 			local forward = (shot.Direction * FLAT).Unit
 			local ahead = shot.Position * FLAT + forward * shot.Speed * 0.45
-			for bomb = 1, settings.BombsPerPass do
+			for bomb = 1, count do
 				dropBomb(shot, ahead + forward * (bomb - 2) * 7, shot.Damage)
 			end
 			shot.Phase = "Climb"
@@ -479,7 +486,7 @@ local function stepStrike(shot, dt)
 	elseif shot.Phase == "Climb" then
 		steer(shot, shot.Position + shot.Direction * 300 + Vector3.yAxis * settings.Altitude, settings.Speed, settings.TurnRate * 0.6, dt)
 		if distance > 280 then
-			shot.Phase = if shot.Passes > 0 then "Run" else "Back"
+			shot.Phase = if shot.Passes > 0 and shot.BombsLeft > 0 then "Run" else "Back"
 		end
 	end
 end
@@ -541,7 +548,7 @@ end
 local function stepDefense(ship, now)
 	local settings = ShipConfig.Defense
 	if ship.RefillAt and now >= ship.RefillAt then
-		ship.RefillAt, ship.Ammo = nil, settings.Ammo
+		ship.RefillAt, ship.Ammo = nil, ship.MaxAmmo
 		ship.Model:SetAttribute("NavalAmmo", ship.Ammo)
 	end
 	local boosted = now < ship.BoostUntil

@@ -27,6 +27,15 @@ PIECES = {"Gun": ("GunTurret", None), "GunBarrel": ("GunBarrel", "GunTurret"), "
           "Vls": ("Vls", None), "Abl": ("Abl", None), "Twin5": ("Twin5", None),
           "Turret16R": ("Turret16Right", None), "Barrels16R": ("Barrels16Right", "Turret16Right"),
           "Turret16L": ("Turret16Left", None), "Barrels16L": ("Barrels16Left", "Turret16Left"),
+          "AutocannonL": ("AutocannonLeft", None), "VlsL": ("VlsLeft", None),
+          "Guard": ("Guard", None), "GuardL": ("GuardLeft", None),
+          "Rack2": ("Rack2", None), "Rack3": ("Rack3", None),
+          "Decoy": ("Decoy", None), "BoxLauncherL": ("BoxLauncherLeft", None),
+          "Helipad": ("Helipad", None), "HelipadL": ("HelipadLeft", None),
+          "HelicopterL": ("HelicopterLeft", "HelipadLeft"),
+          "MainRotorL": ("MainRotorLeft", "HelicopterLeft"), "TailRotorL": ("TailRotorLeft", "HelicopterLeft"),
+          "Battery": ("Battery", None), "BatteryL": ("BatteryLeft", None),
+          "BatteryRear": ("BatteryRear", None),
           "CarrierDeck": ("FlightDeck", None)}
 
 # details too small to see in play (whole names, without Blender's .001 endings)
@@ -165,7 +174,9 @@ for name, item in made.items():  # names freed by the removal
     item.data.name = name
 scene.view_layers[0].update()
 riding = {new: parent for new, parent in PIECES.values() if parent}
-if "FlightDeck" in made:  # the carrier has no stern: radar and helicopter ride her flight deck
+if "Helipad" in made:
+    riding["Helicopter"] = "Helipad"
+if "FlightDeck" in made and "Stern" not in made:  # the carrier has no stern: radar and helicopter ride her flight deck
     riding.update({"Radar": "FlightDeck", "Helicopter": "FlightDeck"})
 riding.update({name: name[:-5] for name in made if name.endswith("_Glow")})
 for child, parent in riding.items():

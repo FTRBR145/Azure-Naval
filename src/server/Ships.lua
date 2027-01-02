@@ -28,6 +28,8 @@ local function freeId()
 end
 
 function Ships.Create(options)
+	-- An unknown key (a removed ship) sails as the default ship rather than failing the whole battle.
+	if not ShipConfig.Classes[options.Class] then options.Class = ShipConfig.DefaultClass end
 	local config = ShipConfig.Classes[options.Class]
 	local multipliers = ShipConfig.Multipliers(options.Upgrades or {})
 	local id = freeId()
@@ -45,7 +47,7 @@ function Ships.Create(options)
 		Auto = nil, ActiveAt = Ships.Now(), AutoSince = 0, AutoTime = 0, -- a bot steers while the player is away
 		MaxHealth = maxHealth, Health = math.round(maxHealth * (options.HealthFraction or 1)),
 		ReadyAt = {}, RevealUntil = 0, LockId = 0, LockProgress = 0,
-		Ammo = ShipConfig.Defense.Ammo, DefenseAt = 0, RefillAt = nil, BoostUntil = 0,
+		Ammo = ShipConfig.DefenseAmmo(config), MaxAmmo = ShipConfig.DefenseAmmo(config), DefenseAt = 0, RefillAt = nil, BoostUntil = 0,
 		Stats = { Damage = 0, Kills = 0, Assists = 0 }, DamageFrom = {},
 	}
 	model.Name = "Ship" .. id

@@ -2,6 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AssetIds = require(ReplicatedStorage:WaitForChild("AzureNaval"):WaitForChild("AssetIds"))
+local ShipConfig = require(ReplicatedStorage:WaitForChild("AzureNaval"):WaitForChild("ShipConfig"))
 
 local UI = {
 	Navy = Color3.fromRGB(10, 24, 37), Edge = Color3.fromRGB(68, 116, 139), Pale = Color3.fromRGB(220, 238, 246),
@@ -139,6 +140,8 @@ function UI.Sprite(parent, name, key, size, position, color, anchor, flip)
 end
 
 function UI.SetSprite(item, key, flip)
+	-- A ship of a variant class is drawn as its hull class until it has a picture of its own.
+	if ShipConfig.Classes[key] then key = ShipConfig.Classes[key].Hull end
 	local rect = AssetIds.HudRects[key]
 	item.Image = "rbxassetid://" .. AssetIds.Images.Hud
 	item.ImageRectOffset = if flip then rect[1] + Vector2.new(rect[2].X, 0) else rect[1]

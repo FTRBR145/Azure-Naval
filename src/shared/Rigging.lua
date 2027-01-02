@@ -2,6 +2,7 @@
 -- RigPose turns them. A class with a model of its own (made in Blender, see tools/README.md) is hung
 -- from the numbers in its Rig module; the others still have a hull on each side with mounts on deck.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ShipConfig = require(script.Parent:WaitForChild("ShipConfig"))
 local Rigging = {}
 
 -- Hull: template, length, widening, offset from the torso (X outward).
@@ -351,6 +352,8 @@ local function buildFitted(model, character, torso, className, spec, paint, s)
 end
 
 function Rigging.Attach(character, className, paint, wakeColor)
+	-- A variant ship has no model of its own yet: it wears the rig of its hull class.
+	className = ShipConfig.HullOf(className)
 	local torso, root = character:FindFirstChild("UpperTorso"), character:FindFirstChild("HumanoidRootPart")
 	if not torso or not root then return nil end
 	local previous = character:FindFirstChild("AzureNavalRigging")

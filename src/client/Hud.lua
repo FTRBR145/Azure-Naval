@@ -740,7 +740,7 @@ local function updateWeapons(own, active)
 		slot.Cooldown.Size = UDim2.fromScale(1, math.clamp(left / total, 0, 1))
 		-- On touch the icon fills the button, so only numbers are written over it.
 		local touch = Controls.IsTouch()
-		local text = if left > 0 then string.format("%.1f", left) elseif touch then "" elseif weapon == "Helicopter" and own.Config.Helicopter.Wing then "AIR WING" else LABELS[weapon]
+		local text = if left > 0 then string.format("%.1f", left) elseif touch then "" elseif weapon == "Helicopter" and (own.Config.Helicopter.Count or 0) + (own.Config.Helicopter.Fighters or 0) <= 0 then "NONE" elseif weapon == "Helicopter" and own.Config.Helicopter.Wing then "AIR WING" else LABELS[weapon]
 		if weapon == "Defense" and left <= 0 then text = (if touch then "×" else "DEFENSE ") .. (own.Model:GetAttribute("NavalAmmo") or 0) end
 		slot.State.Text = text
 		slot.State.TextColor3 = if left > 0 then UI.Amber else UI.Teal

@@ -176,15 +176,20 @@ local function buildTeams(players)
 	-- Anyone over the limit stays in the queue.
 	while #players > ShipConfig.TeamSize * 2 do table.remove(players) end
 	local seats = Match.Divide(players)
-	-- Both sides draw their bots from the same shuffled list of classes.
+	-- Both sides draw their bots from the same shuffled list of hull classes, so the classes stay even;
+	-- each bot then sails one of the five ships of its class, picked at random.
 	local classes = table.clone(ShipConfig.ClassOrder)
 	random:Shuffle(classes)
+	local function botShip(hull)
+		local ships = ShipConfig.HullShips[hull]
+		return ships[random:NextInteger(1, #ships)]
+	end
 	for team = 1, 2 do
 		for slot = 1, ShipConfig.TeamSize do
 			local position, yaw = spawnPoint(team, slot)
 			local player = seats[team][slot]
 			local ship = player and player.Parent and createPlayerShip(player, team, position, yaw)
-			if not ship then createBotShip(team, position, yaw, classes[slot]) end
+			if not ship then createBotShip(team, position, yaw, botShip(classes[slot])) end
 		end
 	end
 end

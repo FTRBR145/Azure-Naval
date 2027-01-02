@@ -85,6 +85,11 @@ local STATS = {
 	{ "DEFENSE", function(c) return c.Defense.Chance / 0.4 end },
 }
 
+-- A ship without a decided price cannot be bought: the server refuses it as well.
+local function priceText(class)
+	return if class.Price then UI.Comma(class.Price) .. " COINS" else "NOT ON SALE"
+end
+
 local function refresh()
 	local data = Menu.Data
 	if not data then return end
@@ -97,7 +102,7 @@ local function refresh()
 	parts.Record.Text = string.format("%d WINS  •  %d BATTLES  •  %d SUNK", data.Wins, data.Battles, data.Kills)
 	for name, card in cards do
 		local owned = data.Ships[name]
-		card.Status.Text = if name == data.Class then "SELECTED" elseif owned then "OWNED" else UI.Comma(ShipConfig.Classes[name].Price) .. " COINS"
+		card.Status.Text = if name == data.Class then "SELECTED" elseif owned then "OWNED" else priceText(ShipConfig.Classes[name])
 		card.Status.TextColor3 = if name == data.Class then UI.Teal elseif owned then UI.Pale else UI.Amber
 		card.Frame.Skin.ImageColor3 = if name == viewing then Color3.new(1, 1, 1) else Color3.fromRGB(120, 142, 160)
 		card.Frame.Silhouette.ImageTransparency = if name == viewing then 0.1 else 0.6
@@ -107,7 +112,7 @@ local function refresh()
 	for index, stat in STATS do parts.Stats[index].Size = UDim2.fromScale(math.clamp(stat[2](class), 0.04, 1), 1) end
 	local owned = data.Ships[viewing]
 	parts.Select.Visible = viewing ~= data.Class
-	parts.Select.Text = if owned then "SELECT SHIP" else "BUY  •  " .. UI.Comma(class.Price) .. " COINS"
+	parts.Select.Text = if owned then "SELECT SHIP" elseif class.Price then "BUY  •  " .. UI.Comma(class.Price) .. " COINS" else "NOT ON SALE YET"
 	local levels = data.Upgrades[viewing] or {}
 	for track, row in upgrades do
 		local value = levels[track] or 0
@@ -166,9 +171,14 @@ local function buildPort(playerGui, squadRemote)
 
 	local list = UI.Plain(gui, "Ships", UDim2.fromOffset(250, 340), UDim2.new(0, 14, 0.5, 30), Vector2.new(0, 0.5))
 	parts.Ships = list
-	for index, name in ShipConfig.ClassOrder do
+	-- Twenty ships do not fit the column: the cards scroll inside it.
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Name, scroll.Size, scroll.BackgroundTransparency, scroll.BorderSizePixel = "Scroll", UDim2.fromScale(1, 1), 1, 0
+	scroll.CanvasSize, scroll.ScrollBarThickness, scroll.ScrollingDirection = UDim2.fromOffset(0, #ShipConfig.ShipOrder * 86), 4, Enum.ScrollingDirection.Y
+	scroll.Parent = list
+	for index, name in ShipConfig.ShipOrder do
 		local class = ShipConfig.Classes[name]
-		local card = UI.Frame(list, name, UDim2.fromOffset(250, 76), UDim2.fromOffset(0, (index - 1) * 86))
+		local card = UI.Frame(scroll, name, UDim2.fromOffset(250, 76), UDim2.fromOffset(0, (index - 1) * 86))
 		UI.Skin(card, "Slot", 0.4)
 		UI.Sprite(card, "Silhouette", name, UDim2.fromOffset(92, 31), UDim2.new(1, -12, 1, -10), UI.Cyan, Vector2.one).ImageTransparency = 0.45
 		UI.Label(card, "Class", class.ClassName, UDim2.fromOffset(220, 24), UDim2.fromOffset(14, 8), 17, nil, Enum.TextXAlignment.Left)

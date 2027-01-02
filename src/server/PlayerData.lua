@@ -220,6 +220,8 @@ function actions.Ship(player, data, name)
 	local class = type(name) == "string" and ShipConfig.Classes[name]
 	if not class then return false, "Unknown ship" end
 	if not data.Ships[name] then
+		-- No price has been decided for the new ships: they cannot be bought, and nothing unlocks them yet.
+		if not ShipConfig.ForSale(name) then return false, "Not on sale yet" end
 		if not spend(player, data, class.Price, name) then return false, "Not enough coins" end
 		data.Ships[name] = true
 	end

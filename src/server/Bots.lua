@@ -17,7 +17,6 @@ Bots.Skills = {
 	Regular = { Error = 3, Lead = 0.85, Wait = 0.8, Special = 0.7, Dodge = true, Think = 0.3 },
 	Veteran = { Error = 1.7, Lead = 1, Wait = 0.25, Special = 1, Dodge = true, Think = 0.2 },
 }
-local RANGE = { Destroyer = 270, Cruiser = 340, Carrier = 480, Battleship = 420 }
 Bots.Names = { "Marlin", "Petrel", "Halcyon", "Kestrel", "Coral", "Nimbus", "Osprey", "Tempest", "Lagoon", "Zephyr", "Pelican", "Cinder", "Mistral", "Sable", "Orchid", "Quill" }
 
 function Bots.New(skill)
@@ -136,7 +135,7 @@ local function think(ship, bot, now)
 		bot.SideUntil = now + random:NextNumber(2.5, 6)
 	end
 
-	local wanted = RANGE[ship.Class]
+	local wanted = ship.Config.BotRange
 	local direction = right * bot.Side
 	if blocked or distance > wanted + 40 then direction = ahead + right * bot.Side * 0.45
 	elseif distance < wanted - 70 then direction = -ahead * 0.8 + right * bot.Side end
@@ -180,7 +179,8 @@ local function think(ship, bot, now)
 		if ready("Missile") and Ships.Locked(ship) then use("Missile", position) end
 		if ready("Torpedo") and distance < 430 then use("Torpedo", aimAt(ShipConfig.Torpedo.Speed)) end
 	end
-	if ready("Helicopter") and distance < ShipConfig.Helicopter.Range * 0.9 then use("Helicopter", target.State.Position) end
+	local air = ship.Config.Helicopter
+	if ready("Helicopter") and (air.Count or 0) + (air.Fighters or 0) > 0 and distance < ShipConfig.Helicopter.Range * 0.9 then use("Helicopter", target.State.Position) end
 end
 
 Bots.IdleTime = 30 -- seconds without any input before a bot takes a player's helm
